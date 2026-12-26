@@ -141,8 +141,8 @@ input[type="range"] {
 ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
 
-/* Desktop 3-Pane Shell with Sticky Pane Footer */
-@media (min-width: 1024px) {
+/* Desktop & Tablet 3-Pane Shell with Sticky Pane Footer */
+@media (min-width: 768px) {
   .studio-shell {
     height: calc(100vh - 52px);
     overflow: hidden;

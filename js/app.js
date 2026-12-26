@@ -945,7 +945,7 @@
       if ((light.logoDataUrl || '').length > 35000) light.logoDataUrl = null;
       if ((light.bgImageDataUrl || '').length > 35000) light.bgImageDataUrl = null;
       let list = JSON.parse(localStorage.getItem(EQR.STORAGE_HISTORY_KEY) || '[]');
-      list.unshift({ label: (state.projectTitle || currentPayloadStr).slice(0, 16), thumb: tc.toDataURL('image/png'), state: light });
+      list.unshift({ label: String(state.projectTitle || currentPayloadStr).trim(), thumb: tc.toDataURL('image/png'), state: light });
       localStorage.setItem(EQR.STORAGE_HISTORY_KEY, JSON.stringify(list.slice(0, 6)));
       renderHistoryGrid();
     } catch {}

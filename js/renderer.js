@@ -170,7 +170,7 @@ window.EQR = window.EQR || {};
           EQR.canvasCustomRect(ctx, mx, my + modSize * 0.09, modSize + (right ? 0.4 : 0), modSize * 0.82, [!left ? rad : 0, !right ? rad : 0, !right ? rad : 0, !left ? rad : 0]);
           ctx.fill();
         } else if (s.moduleStyle === 'dots') {
-          ctx.beginPath(); ctx.arc(cx, cy, modSize * 0.44, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, cy, modSize * 0.465, 0, Math.PI * 2); ctx.fill();
         } else if (s.moduleStyle === 'rings') {
           ctx.strokeStyle = fgFill; ctx.lineWidth = modSize * 0.24;
           ctx.beginPath(); ctx.arc(cx, cy, modSize * 0.34, 0, Math.PI * 2); ctx.stroke();
@@ -383,7 +383,7 @@ window.EQR = window.EQR || {};
           const ri = EQR.isActiveModule(r, c + 1, count, qrObj, ox, oy, modSize, layout, s, activeOv);
           const rad = modSize * 0.4;
           els.push(`<path d="${EQR.svgCustomRectPath(mx, my + modSize * 0.09, modSize + (ri ? 0.35 : 0), modSize * 0.82, [!le ? rad : 0, !ri ? rad : 0, !ri ? rad : 0, !le ? rad : 0])}"/>`);
-        } else if (s.moduleStyle === 'dots') els.push(`<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${(modSize * 0.44).toFixed(2)}"/>`);
+        } else if (s.moduleStyle === 'dots') els.push(`<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${(modSize * 0.465).toFixed(2)}"/>`);
         else if (s.moduleStyle === 'rings') els.push(`<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${(modSize * 0.34).toFixed(2)}" fill="none" stroke="${fgFill}" stroke-width="${(modSize * 0.24).toFixed(2)}"/>`);
         else if (s.moduleStyle === 'diamond') { const hr = modSize * 0.48; els.push(`<polygon points="${cx.toFixed(2)},${(cy - hr).toFixed(2)} ${(cx + hr).toFixed(2)},${cy.toFixed(2)} ${cx.toFixed(2)},${(cy + hr).toFixed(2)} ${(cx - hr).toFixed(2)},${cy.toFixed(2)}"/>`); }
         else if (s.moduleStyle === 'star') {
