@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise QR Studio Pro — Pre-Press Vector, Optical Lab &amp; Batch Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="qr_studio/styles.css" />
+</head>
+<body data-ui-theme="light">
+
+  <!-- Dynamic Print Sheet -->
+  <div id="printSheet" class="hidden"></div>
+
+  <!-- Top Studio Bar -->
+  <header class="surface-topbar border-b h-[52px] sticky top-0 z-30 px-3 sm:px-4 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-[#0b1220] text-white flex items-center justify-center shrink-0 border border-slate-700">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h3M20 20h1"/>
+        </svg>
+      </div>
+      <div class="min-w-0 flex items-center gap-2">
+        <span class="text-sm font-bold tracking-tight whitespace-nowrap">Enterprise QR Studio</span>
+        <span class="hidden xl:inline-block text-[10px] font-mono-tech font-semibold px-1.5 py-0.5 rounded bg-blue-600/10 text-blue-700 border border-blue-600/20">PRO</span>
+        <span class="hidden md:inline-block text-slate-300">/</span>
+        <input id="projectTitleInput" type="text" value="Untitled Campaign" aria-label="Project name"
+          class="hidden md:block text-xs font-medium bg-transparent border border-transparent hover:border-slate-300 focus:border-blue-600 rounded px-1.5 py-0.5 w-40 lg:w-44 focus:outline-none truncate" />
+      </div>
+    </div>
+
+    <button id="btnOpenCmd" type="button" class="hidden lg:flex items-center gap-2 px-3 py-1 rounded-lg border border-ui surface-well text-xs text-muted hover:border-slate-400 transition-colors">
+      <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>Quick Actions...</span>
+      <kbd class="font-mono-tech text-[10px] px-1.5 py-0.2 rounded border border-ui surface-panel">Ctrl+K</kbd>
+    </button>
+
+    <div class="flex items-center gap-1.5">
+      <div id="headerCompliancePill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 cursor-pointer" title="Open Verify &amp; Stress Lab">
+        <span id="headerDot" class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+        <span id="headerScoreText">100/100</span>
+      </div>
+
+      <button id="btnUndo" type="button" title="Undo (Ctrl+Z)" disabled class="opt-card px-2 py-1.5 rounded-md text-xs disabled:opacity-35 disabled:cursor-not-allowed">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+      </button>
+      <button id="btnRedo" type="button" title="Redo (Ctrl+Y)" disabled class="opt-card px-2 py-1.5 rounded-md text-xs disabled:opacity-35 disabled:cursor-not-allowed">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+      </button>
+
+      <button id="btnOpenDecode" type="button" title="Decode image or scan with camera" class="opt-card px-2.5 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+        <span class="hidden md:inline">Scan / Decode</span>
+      </button>
+
+      <button id="btnOpenBatch" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-blue-700 hover:bg-blue-800 text-white flex items-center gap-1.5 shadow-sm">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span class="hidden sm:inline">Batch Studio</span>
+      </button>
+
+      <button id="btnToggleUiTheme" type="button" title="Toggle Dark/Light Studio UI" class="opt-card px-2 py-1.5 rounded-md text-xs">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="libWarningBanner" class="hidden bg-red-600 text-white text-xs font-semibold px-4 py-2 text-center">
+    Core QR engine failed to load from CDN. Check internet connection and reload.
+  </div>
+
+  <!-- 3-Pane Studio Shell -->
+  <div class="studio-shell flex flex-col lg:flex-row">
+
+    <!-- 1. SLIM RAIL: 5-Step Flow + Library Utility -->
+    <nav aria-label="Studio Workspaces" class="bg-[#0c1220] border-b lg:border-b-0 lg:border-r border-slate-800 flex lg:flex-col items-center justify-between lg:justify-start gap-1 px-2 py-1.5 lg:py-3 lg:w-[74px] shrink-0 overflow-x-auto">
+      <button type="button" data-pane="content" class="rail-btn flex flex-col items-center justify-center gap-1 rounded-lg px-2.5 py-2 lg:w-[58px] lg:h-[58px] text-[10px] font-medium shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>Content</span>
+      </button>
+      <button type="button" data-pane="design" class="rail-btn flex flex-col items-center justify-center gap-1 rounded-lg px-2.5 py-2 lg:w-[58px] lg:h-[58px] text-[10px] font-medium shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="3.5"/><circle cx="6.5" cy="17.5" r="3.5"/><polygon points="17.5,14 21,17.5 17.5,21 14,17.5"/></svg>
+        <span>Design</span>
+      </button>
+      <button type="button" data-pane="brand" class="rail-btn flex flex-col items-center justify-center gap-1 rounded-lg px-2.5 py-2 lg:w-[58px] lg:h-[58px] text-[10px] font-medium shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M7 21v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/></svg>
+        <span>Brand</span>
+      </button>
+      <button type="button" data-pane="verify" class="rail-btn flex flex-col items-center justify-center gap-1 rounded-lg px-2.5 py-2 lg:w-[58px] lg:h-[58px] text-[10px] font-medium shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Verify</span>
+      </button>
+      <button type="button" data-pane="export" class="rail-btn flex flex-col items-center justify-center gap-1 rounded-lg px-2.5 py-2 lg:w-[58px] lg:h-[58px] text-[10px] font-medium shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Export</span>
+      </button>
+
+      <div class="hidden lg:block w-8 h-px bg-slate-800 my-1.5"></div>
+
+      <button type="button" data-pane="library" class="rail-btn flex flex-col items-center justify-center gap-1 rounded-lg px-2.5 py-2 lg:w-[58px] lg:h-[58px] text-[10px] font-medium shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Library</span>
+      </button>
+
+      <div class="hidden lg:block flex-1"></div>
+      <button id="btnResetAll" type="button" title="Reset all settings" class="hidden lg:flex flex-col items-center justify-center gap-1 rounded-lg w-[58px] h-12 text-[10px] font-medium text-slate-400 hover:text-red-400 hover:bg-red-500/10">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Reset</span>
+      </button>
+    </nav>
+
+    <!-- 2. INSPECTOR PANEL + GUIDED FLOW FOOTER -->
+    <aside class="surface-panel lg:border-r lg:w-[410px] xl:w-[440px] shrink-0 inspector-pane-wrap">
+      <div id="inspectorScroll" class="inspector-scroll">
+
+        <!-- ===== 1. CONTENT & PAYLOAD ===== -->
+        <section id="pane-content" class="pane-panel p-4 sm:p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold tracking-tight">1. Content &amp; Payload</h2>
+              <p class="text-[11px] text-muted">Choose a standardized format and enter the data to encode.</p>
+            </div>
+            <span id="byteBadge" class="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded border border-ui surface-well shrink-0">0 B</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5" role="radiogroup" aria-label="Payload type">
+            <button type="button" data-ptype="url" class="opt-card ptype-btn px-2 py-2 rounded-lg text-[11px] font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>URL / UTM</button>
+            <button type="button" data-ptype="vcard" class="opt-card ptype-btn px-2 py-2 rounded-lg text-[11px] font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2M15 12h2M7 16h10"/></svg>vCard 3.0</button>
+            <button type="button" data-ptype="mecard" class="opt-card ptype-btn px-2 py-2 rounded-lg text-[11px] font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M7 11h10"/></svg>MeCard</button>
+            <button type="button" data-ptype="wifi" class="opt-card ptype-btn px-2 py-2 rounded-lg text-[11px] font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>Wi-Fi</button>
+            <button type="button" data-ptype="gs1" class="opt-card ptype-btn px-2 py-2 rounded-lg text-[11px] font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M7 5v14M11 5v14M16 5v14M21 5v14"/></svg>GS1 Link</button>
+            <button type="button" data-ptype="epc" class="opt-card ptype-btn px-2 py-2 rounded-lg text-[11px] font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>SEPA Pay</button>
+            <button type="button" data-ptype="upi" class="opt-card ptype-btn px-2 py-2 rounded-lg text-[11px] font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>UPI Pay</button>
+            <button type="button" data-ptype="vevent" class="opt-card ptype-btn px-2 py-2 rounded-lg text-[11px] font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendar</button>
+            <button type="button" data-ptype="email" class="opt-card ptype-btn px-2 py-2 rounded-lg text-[11px] font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>Email</button>
+            <button type="button" data-ptype="whatsapp" class="opt-card ptype-btn px-2 py-2 rounded-lg text-[11px] font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/></svg>WhatsApp</button>
+            <button type="button" data-ptype="sms" class="opt-card ptype-btn px-2 py-2 rounded-lg text-[11px] font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>SMS</button>
+            <button type="button" data-ptype="tel" class="opt-card ptype-btn px-2 py-2 rounded-lg text-[11px] font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Phone</button>
+            <button type="button" data-ptype="geo" class="opt-card ptype-btn px-2 py-2 rounded-lg text-[11px] font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Location</button>
+            <button type="button" data-ptype="text" class="opt-card ptype-btn px-2 py-2 rounded-lg text-[11px] font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>Plain Text</button>
+          </div>
+
+          <hr class="border-ui" />
+
+          <div id="form-url" class="payload-form space-y-3">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="val-url" class="text-xs font-semibold">Destination URL</label>
+                <div class="flex items-center gap-2">
+                  <button id="btnPrependHttps" type="button" class="text-[11px] font-medium text-blue-600 hover:underline">+ https://</button>
+                  <a id="btnTestOpenUrl" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] text-muted hover:underline">Open &nearr;</a>
+                </div>
+              </div>
+              <input id="val-url" type="url" class="ui-input" placeholder="https://example.com" value="https://example.com" />
+            </div>
+
+            <details class="surface-well border border-ui rounded-lg p-3">
+              <summary class="text-xs font-semibold cursor-pointer flex items-center justify-between select-none">
+                <span>UTM Campaign Attribution</span>
+                <span id="utmActiveBadge" class="hidden font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-blue-600/15 text-blue-700">ACTIVE</span>
+              </summary>
+              <div class="mt-2.5 flex flex-wrap gap-1.5">
+                <button type="button" data-utmpreset="flyer" class="utm-preset-btn opt-card text-[10px] px-2 py-0.5 rounded">Print Flyer</button>
+                <button type="button" data-utmpreset="packaging" class="utm-preset-btn opt-card text-[10px] px-2 py-0.5 rounded">Packaging</button>
+                <button type="button" data-utmpreset="expo" class="utm-preset-btn opt-card text-[10px] px-2 py-0.5 rounded">Trade Show</button>
+                <button type="button" data-utmpreset="tent" class="utm-preset-btn opt-card text-[10px] px-2 py-0.5 rounded">Table Tent</button>
+                <button type="button" data-utmpreset="clear" class="utm-preset-btn text-[10px] px-2 py-0.5 rounded text-red-600 hover:bg-red-500/10">Clear</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 mt-2.5">
+                <div><label class="text-[10px] text-muted">utm_source</label><input id="val-utm-source" type="text" class="ui-input mt-0.5" placeholder="packaging" /></div>
+                <div><label class="text-[10px] text-muted">utm_medium</label><input id="val-utm-medium" type="text" class="ui-input mt-0.5" placeholder="qr_print" /></div>
+                <div><label class="text-[10px] text-muted">utm_campaign</label><input id="val-utm-campaign" type="text" class="ui-input mt-0.5" placeholder="q4_launch" /></div>
+                <div><label class="text-[10px] text-muted">utm_content</label><input id="val-utm-content" type="text" class="ui-input mt-0.5" placeholder="box_back" /></div>
+              </div>
+            </details>
+          </div>
+
+          <div id="form-vcard" class="payload-form hidden grid grid-cols-2 gap-2.5">
+            <div><label class="text-[11px] font-medium">First Name</label><input id="val-vc-first" type="text" class="ui-input mt-0.5" placeholder="Alex" /></div>
+            <div><label class="text-[11px] font-medium">Last Name</label><input id="val-vc-last" type="text" class="ui-input mt-0.5" placeholder="Mercer" /></div>
+            <div><label class="text-[11px] font-medium">Mobile Phone</label><input id="val-vc-phone" type="tel" class="ui-input mt-0.5" placeholder="+1 555-0199" /></div>
+            <div><label class="text-[11px] font-medium">Work Email</label><input id="val-vc-email" type="email" class="ui-input mt-0.5" placeholder="alex@acme.io" /></div>
+            <div><label class="text-[11px] font-medium">Company</label><input id="val-vc-org" type="text" class="ui-input mt-0.5" placeholder="Acme Corp" /></div>
+            <div><label class="text-[11px] font-medium">Job Title</label><input id="val-vc-title" type="text" class="ui-input mt-0.5" placeholder="VP Operations" /></div>
+            <div class="col-span-2"><label class="text-[11px] font-medium">Website</label><input id="val-vc-url" type="url" class="ui-input mt-0.5" placeholder="https://acme.io" /></div>
+            <div class="col-span-2"><label class="text-[11px] font-medium">Address</label><input id="val-vc-adr" type="text" class="ui-input mt-0.5" placeholder="123 Market St, San Francisco, CA" /></div>
+            <div class="col-span-2"><label class="text-[11px] font-medium">Note</label><input id="val-vc-note" type="text" class="ui-input mt-0.5" placeholder="Ext. 412 / LinkedIn" /></div>
+          </div>
+
+          <div id="form-mecard" class="payload-form hidden grid grid-cols-2 gap-2.5">
+            <div class="col-span-2 text-[11px] p-2 rounded-lg surface-well border border-ui text-muted">Compact contact schema &mdash; ideal for small 18mm business card QR codes.</div>
+            <div><label class="text-[11px] font-medium">First Name</label><input id="val-mc-first" type="text" class="ui-input mt-0.5" placeholder="Alex" /></div>
+            <div><label class="text-[11px] font-medium">Last Name</label><input id="val-mc-last" type="text" class="ui-input mt-0.5" placeholder="Mercer" /></div>
+            <div><label class="text-[11px] font-medium">Phone</label><input id="val-mc-phone" type="tel" class="ui-input mt-0.5" placeholder="+15550199" /></div>
+            <div><label class="text-[11px] font-medium">Email</label><input id="val-mc-email" type="email" class="ui-input mt-0.5" placeholder="alex@acme.io" /></div>
+            <div class="col-span-2"><label class="text-[11px] font-medium">Company</label><input id="val-mc-org" type="text" class="ui-input mt-0.5" placeholder="Acme Corp" /></div>
+            <div class="col-span-2"><label class="text-[11px] font-medium">Website</label><input id="val-mc-url" type="url" class="ui-input mt-0.5" placeholder="https://acme.io" /></div>
+          </div>
+
+          <div id="form-wifi" class="payload-form hidden grid grid-cols-2 gap-2.5">
+            <div class="col-span-2"><label class="text-[11px] font-medium">Network SSID</label><input id="val-wifi-ssid" type="text" class="ui-input mt-0.5" placeholder="Corp-Guest-5G" /></div>
+            <div class="col-span-2">
+              <label class="text-[11px] font-medium">Password</label>
+              <div class="relative mt-0.5">
+                <input id="val-wifi-pass" type="text" class="ui-input pr-14" placeholder="Guest password" />
+                <button id="btnToggleWifiPass" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-muted hover:text-blue-600">Hide</button>
+              </div>
+            </div>
+            <div>
+              <label class="text-[11px] font-medium">Encryption</label>
+              <select id="val-wifi-enc" class="ui-select mt-0.5">
+                <option value="WPA">WPA/WPA2/WPA3</option>
+                <option value="WEP">WEP</option>
+                <option value="nopass">Open (None)</option>
+              </select>
+            </div>
+            <div class="flex items-end pb-1.5">
+              <label class="inline-flex items-center gap-2 text-xs cursor-pointer"><input id="val-wifi-hidden" type="checkbox" class="accent-blue-700" /> Hidden SSID</label>
+            </div>
+          </div>
+
+          <div id="form-gs1" class="payload-form hidden space-y-2.5">
+            <div class="text-[11px] p-2.5 rounded-lg border border-blue-500/30 bg-blue-500/10 flex items-center justify-between gap-2">
+              <span>GS1 Digital Link URI</span>
+              <span id="gs1CheckBadge" class="font-mono-tech text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-600 text-white">GTIN OK</span>
+            </div>
+            <div><label class="text-[11px] font-medium">Resolver Domain</label><input id="val-gs1-domain" type="url" class="ui-input mt-0.5" value="https://id.gs1.org" /></div>
+            <div><label class="text-[11px] font-medium">GTIN-14 / 13 / 12 (AI 01)</label><input id="val-gs1-gtin" type="text" class="ui-input font-mono-tech mt-0.5" placeholder="09506000134352" /></div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="text-[11px] font-medium">Batch / Lot (AI 10)</label><input id="val-gs1-lot" type="text" class="ui-input font-mono-tech mt-0.5" placeholder="LOT26A" /></div>
+              <div><label class="text-[11px] font-medium">Serial (AI 21)</label><input id="val-gs1-serial" type="text" class="ui-input font-mono-tech mt-0.5" placeholder="SN004918" /></div>
+              <div class="col-span-2"><label class="text-[11px] font-medium">Expiry YYMMDD (AI 17)</label><input id="val-gs1-exp" type="text" maxlength="6" class="ui-input font-mono-tech mt-0.5" placeholder="271231" /></div>
+            </div>
+          </div>
+
+          <div id="form-epc" class="payload-form hidden space-y-2.5">
+            <div class="text-[11px] p-2.5 rounded-lg surface-well border border-ui flex items-center justify-between">
+              <span>EPC069-12 SEPA Invoice QR</span>
+              <span id="ibanCheckBadge" class="font-mono-tech text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-500 text-white">Enter IBAN</span>
+            </div>
+            <div><label class="text-[11px] font-medium">Beneficiary</label><input id="val-epc-name" type="text" maxlength="70" class="ui-input mt-0.5" placeholder="Acme GmbH" /></div>
+            <div><label class="text-[11px] font-medium">IBAN</label><input id="val-epc-iban" type="text" class="ui-input font-mono-tech uppercase mt-0.5" placeholder="DE89370400440532013000" /></div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="text-[11px] font-medium">BIC (Optional)</label><input id="val-epc-bic" type="text" class="ui-input font-mono-tech uppercase mt-0.5" placeholder="COBADEFFXXX" /></div>
+              <div><label class="text-[11px] font-medium">Amount (EUR)</label><input id="val-epc-amount" type="text" class="ui-input font-mono-tech mt-0.5" placeholder="149.00" /></div>
+            </div>
+            <div><label class="text-[11px] font-medium">Invoice Reference</label><input id="val-epc-ref" type="text" maxlength="140" class="ui-input mt-0.5" placeholder="INV-2026-0042" /></div>
+          </div>
+
+          <div id="form-upi" class="payload-form hidden space-y-2.5">
+            <div><label class="text-[11px] font-medium">UPI ID (VPA)</label><input id="val-upi-pa" type="text" class="ui-input font-mono-tech mt-0.5" placeholder="merchant@bank" /></div>
+            <div><label class="text-[11px] font-medium">Payee Name</label><input id="val-upi-pn" type="text" class="ui-input mt-0.5" placeholder="Acme Store" /></div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="text-[11px] font-medium">Amount (INR)</label><input id="val-upi-am" type="text" class="ui-input font-mono-tech mt-0.5" placeholder="499.00" /></div>
+              <div><label class="text-[11px] font-medium">Note</label><input id="val-upi-tn" type="text" class="ui-input mt-0.5" placeholder="Order #1024" /></div>
+            </div>
+          </div>
+
+          <div id="form-vevent" class="payload-form hidden space-y-2.5">
+            <div><label class="text-[11px] font-medium">Event Title</label><input id="val-ev-title" type="text" class="ui-input mt-0.5" placeholder="Annual Partner Summit" /></div>
+            <div><label class="text-[11px] font-medium">Location</label><input id="val-ev-loc" type="text" class="ui-input mt-0.5" placeholder="Convention Center Hall B" /></div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="text-[11px] font-medium">Start</label><input id="val-ev-start" type="datetime-local" class="ui-input mt-0.5" /></div>
+              <div><label class="text-[11px] font-medium">End</label><input id="val-ev-end" type="datetime-local" class="ui-input mt-0.5" /></div>
+            </div>
+            <div><label class="text-[11px] font-medium">Description</label><textarea id="val-ev-desc" rows="2" class="ui-textarea mt-0.5" placeholder="Agenda &amp; check-in notes"></textarea></div>
+          </div>
+
+          <div id="form-email" class="payload-form hidden space-y-2.5">
+            <div><label class="text-[11px] font-medium">To</label><input id="val-email-to" type="email" class="ui-input mt-0.5" placeholder="support@company.com" /></div>
+            <div><label class="text-[11px] font-medium">Subject</label><input id="val-email-sub" type="text" class="ui-input mt-0.5" placeholder="Inquiry" /></div>
+            <div><label class="text-[11px] font-medium">Body</label><textarea id="val-email-body" rows="3" class="ui-textarea mt-0.5" placeholder="Hello team..."></textarea></div>
+          </div>
+
+          <div id="form-whatsapp" class="payload-form hidden space-y-2.5">
+            <div><label class="text-[11px] font-medium">Phone (Country code, digits only)</label><input id="val-wa-phone" type="tel" class="ui-input font-mono-tech mt-0.5" placeholder="15550199" /></div>
+            <div><label class="text-[11px] font-medium">Pre-filled Message</label><textarea id="val-wa-msg" rows="3" class="ui-textarea mt-0.5" placeholder="Hello, I have a question..."></textarea></div>
+          </div>
+
+          <div id="form-sms" class="payload-form hidden space-y-2.5">
+            <div><label class="text-[11px] font-medium">Phone Number</label><input id="val-sms-phone" type="tel" class="ui-input font-mono-tech mt-0.5" placeholder="+15550199" /></div>
+            <div><label class="text-[11px] font-medium">Message</label><textarea id="val-sms-msg" rows="2" class="ui-textarea mt-0.5" placeholder="JOIN"></textarea></div>
+          </div>
+
+          <div id="form-tel" class="payload-form hidden">
+            <label class="text-[11px] font-medium">Phone Number</label>
+            <input id="val-tel-phone" type="tel" class="ui-input font-mono-tech mt-0.5" placeholder="+15550199" />
+          </div>
+
+          <div id="form-geo" class="payload-form hidden space-y-2.5">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="text-[11px] font-medium">Latitude</label><input id="val-geo-lat" type="text" class="ui-input font-mono-tech mt-0.5" placeholder="37.7749" /></div>
+              <div><label class="text-[11px] font-medium">Longitude</label><input id="val-geo-lng" type="text" class="ui-input font-mono-tech mt-0.5" placeholder="-122.4194" /></div>
+            </div>
+            <button id="btnUseMyGeo" type="button" class="text-xs font-medium text-blue-600 hover:underline">Use current device GPS coordinates</button>
+          </div>
+
+          <div id="form-text" class="payload-form hidden">
+            <label class="text-[11px] font-medium">Plain Text / JSON / Serial Data</label>
+            <textarea id="val-text" rows="5" class="ui-textarea font-mono-tech mt-0.5" placeholder="Enter any text, SKU, JSON, or token..."></textarea>
+          </div>
+
+          <details class="pt-3 border-t border-ui">
+            <summary class="text-xs font-medium text-muted cursor-pointer select-none flex items-center justify-between">
+              <span>Raw Encoded String</span>
+              <button id="btnCopyRawPayload" type="button" class="text-[11px] font-semibold text-blue-600 hover:underline">Copy</button>
+            </summary>
+            <pre id="rawPayloadPreview" class="mt-2 p-2.5 rounded-lg surface-well border border-ui text-[11px] font-mono-tech whitespace-pre-wrap break-all max-h-32 overflow-y-auto"></pre>
+          </details>
+        </section>
+
+        <!-- ===== 2. DESIGN & COLORS ===== -->
+        <section id="pane-design" class="pane-panel hidden p-4 sm:p-5 space-y-5">
+          <div>
+            <h2 class="text-sm font-bold tracking-tight">2. Design &amp; Colors</h2>
+            <p class="text-[11px] text-muted">Pick a curated theme or tailor module geometry, finder eyes, fills, and backdrop.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-2">Studio Themes</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-theme="classic" class="theme-btn opt-card p-2 rounded-lg text-left flex items-center gap-2"><span class="w-5 h-5 rounded border border-slate-300 shrink-0" style="background:linear-gradient(135deg,#000 50%,#fff 50%)"></span><span class="text-[11px] font-medium truncate">Rich Black</span></button>
+              <button type="button" data-theme="cobalt" class="theme-btn opt-card p-2 rounded-lg text-left flex items-center gap-2"><span class="w-5 h-5 rounded shrink-0" style="background:linear-gradient(135deg,#0f172a,#1d4ed8)"></span><span class="text-[11px] font-medium truncate">Cobalt</span></button>
+              <button type="button" data-theme="emerald" class="theme-btn opt-card p-2 rounded-lg text-left flex items-center gap-2"><span class="w-5 h-5 rounded shrink-0" style="background:linear-gradient(135deg,#064e3b,#059669)"></span><span class="text-[11px] font-medium truncate">Emerald</span></button>
+              <button type="button" data-theme="violet" class="theme-btn opt-card p-2 rounded-lg text-left flex items-center gap-2"><span class="w-5 h-5 rounded shrink-0" style="background:linear-gradient(135deg,#312e81,#7c3aed)"></span><span class="text-[11px] font-medium truncate">Royal</span></button>
+              <button type="button" data-theme="ember" class="theme-btn opt-card p-2 rounded-lg text-left flex items-center gap-2"><span class="w-5 h-5 rounded shrink-0" style="background:linear-gradient(135deg,#7c2d12,#ea580c)"></span><span class="text-[11px] font-medium truncate">Ember</span></button>
+              <button type="button" data-theme="cyber" class="theme-btn opt-card p-2 rounded-lg text-left flex items-center gap-2"><span class="w-5 h-5 rounded shrink-0" style="background:linear-gradient(135deg,#0f172a,#0284c7,#06b6d4)"></span><span class="text-[11px] font-medium truncate">Ocean 3x</span></button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-2">Data Module Pattern (10)</label>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-val="square" class="opt-card mod-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/></svg>Square</button>
+              <button type="button" data-val="rounded" class="opt-card mod-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/></svg>Soft</button>
+              <button type="button" data-val="liquid" class="opt-card mod-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10a4 4 0 0 1 4 4v1a3 3 0 0 1-3 3h-5a2 2 0 0 0-2 2v5a3 3 0 0 1-3 3H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/></svg>Fluid</button>
+              <button type="button" data-val="dots" class="opt-card mod-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="7" r="4"/><circle cx="17" cy="7" r="4"/><circle cx="7" cy="17" r="4"/></svg>Dots</button>
+              <button type="button" data-val="rings" class="opt-card mod-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/></svg>Rings</button>
+              <button type="button" data-val="classy" class="opt-card mod-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 3H11v4.5A3.5 3.5 0 0 1 7.5 11H3V6.5A3.5 3.5 0 0 1 6.5 3zm10 0H21v4.5A3.5 3.5 0 0 1 17.5 11H13V6.5A3.5 3.5 0 0 1 16.5 3z"/></svg>Classy</button>
+              <button type="button" data-val="bars" class="opt-card mod-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="3" width="5" height="18" rx="2.5"/><rect x="11" y="3" width="5" height="10" rx="2.5"/><rect x="18" y="9" width="4" height="12" rx="2"/></svg>V-Bars</button>
+              <button type="button" data-val="hbars" class="opt-card mod-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="5" rx="2.5"/><rect x="3" y="11" width="10" height="5" rx="2.5"/><rect x="9" y="18" width="12" height="4" rx="2"/></svg>H-Bars</button>
+              <button type="button" data-val="diamond" class="opt-card mod-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,3 11,7 7,11 3,7"/><polygon points="17,3 21,7 17,11 13,7"/><polygon points="7,13 11,17 7,21 3,17"/></svg>Diamond</button>
+              <button type="button" data-val="star" class="opt-card mod-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>Spark</button>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Finder Eye Frame (6)</label>
+              <div class="grid grid-cols-6 gap-1.5">
+                <button type="button" data-val="square" class="opt-card eye-frame-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[9.5px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><rect x="4" y="4" width="16" height="16"/></svg>Sq</button>
+                <button type="button" data-val="rounded" class="opt-card eye-frame-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[9.5px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>Soft</button>
+                <button type="button" data-val="circle" class="opt-card eye-frame-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[9.5px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="8"/></svg>Ring</button>
+                <button type="button" data-val="leaf" class="opt-card eye-frame-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[9.5px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M10 4h10v10a6 6 0 0 1-6 6H4V10a6 6 0 0 1 6-6z"/></svg>Leaf</button>
+                <button type="button" data-val="ticket" class="opt-card eye-frame-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[9.5px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 4h10a6 6 0 0 1 6 6v10H10a6 6 0 0 1-6-6V4z"/></svg>Drop</button>
+                <button type="button" data-val="notch" class="opt-card eye-frame-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[9.5px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polygon points="8,4 16,4 20,8 20,16 16,20 8,20 4,16 4,8"/></svg>Octa</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Finder Eye Center (5)</label>
+              <div class="grid grid-cols-5 gap-1.5">
+                <button type="button" data-val="square" class="opt-card eye-dot-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12"/></svg>Square</button>
+                <button type="button" data-val="rounded" class="opt-card eye-dot-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="3.5"/></svg>Soft</button>
+                <button type="button" data-val="circle" class="opt-card eye-dot-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg>Circle</button>
+                <button type="button" data-val="diamond" class="opt-card eye-dot-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,5 19,12 12,19 5,12"/></svg>Diamond</button>
+                <button type="button" data-val="star" class="opt-card eye-dot-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l2.2 5.8L20 12l-5.8 2.2L12 20l-2.2-5.8L4 12l5.8-2.2z"/></svg>Spark</button>
+              </div>
+            </div>
+          </div>
+
+          <hr class="border-ui" />
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold">Foreground Fill</label>
+              <div class="inline-flex rounded-lg surface-well border border-ui p-0.5 text-[11px]">
+                <button type="button" data-fgmode="solid" class="fg-mode-btn px-2.5 py-1 rounded-md font-medium">Solid</button>
+                <button type="button" data-fgmode="gradient" class="fg-mode-btn px-2.5 py-1 rounded-md font-medium">Gradient</button>
+              </div>
+            </div>
+
+            <div id="fgSolidPanel" class="space-y-2">
+              <div class="flex items-center gap-2">
+                <input id="fgColorPicker" type="color" value="#000000" class="w-9 h-8 rounded border border-ui cursor-pointer p-0.5 bg-white" />
+                <input id="fgColorHex" type="text" value="#000000" class="ui-input font-mono-tech uppercase w-24" />
+                <span id="fgCmykReadout" class="font-mono-tech text-[10px] text-muted ml-auto">C0 M0 Y0 K100</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-fgswatch="#000000" title="Pure Press Black (K100)" class="fg-swatch w-5 h-5 rounded-full border border-slate-400" style="background:#000000"></button>
+                <button type="button" data-fgswatch="#0b1220" class="fg-swatch w-5 h-5 rounded-full border border-slate-400" style="background:#0b1220"></button>
+                <button type="button" data-fgswatch="#1d4ed8" class="fg-swatch w-5 h-5 rounded-full border border-slate-400" style="background:#1d4ed8"></button>
+                <button type="button" data-fgswatch="#047857" class="fg-swatch w-5 h-5 rounded-full border border-slate-400" style="background:#047857"></button>
+                <button type="button" data-fgswatch="#6d28d9" class="fg-swatch w-5 h-5 rounded-full border border-slate-400" style="background:#6d28d9"></button>
+                <button type="button" data-fgswatch="#b91c1c" class="fg-swatch w-5 h-5 rounded-full border border-slate-400" style="background:#b91c1c"></button>
+                <button type="button" data-fgswatch="#9a3412" class="fg-swatch w-5 h-5 rounded-full border border-slate-400" style="background:#9a3412"></button>
+              </div>
+            </div>
+
+            <div id="fgGradientPanel" class="hidden space-y-2.5 p-3 rounded-lg surface-well border border-ui">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div><label class="text-[10px] text-muted">Type</label><select id="gradType" class="ui-select mt-0.5"><option value="linear">Linear</option><option value="radial">Radial</option></select></div>
+                <div id="gradAngleWrap"><label class="flex justify-between text-[10px] text-muted"><span>Angle</span><span id="gradAngleVal" class="font-mono-tech">135&deg;</span></label><input id="gradAngle" type="range" min="0" max="360" value="135" class="w-full mt-2" /></div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="flex items-center gap-1.5"><input id="gradColor1" type="color" value="#0f172a" class="w-7 h-7 rounded border border-ui p-0.5 bg-white" /><input id="gradColor1Hex" type="text" value="#0f172a" class="ui-input font-mono-tech uppercase text-[11px]" /></div>
+                <div class="flex items-center gap-1.5"><input id="gradColor2" type="color" value="#1d4ed8" class="w-7 h-7 rounded border border-ui p-0.5 bg-white" /><input id="gradColor2Hex" type="text" value="#1d4ed8" class="ui-input font-mono-tech uppercase text-[11px]" /></div>
+              </div>
+              <label class="inline-flex items-center gap-2 text-[11px] cursor-pointer"><input id="gradUseMid" type="checkbox" class="accent-blue-700" /> Add 3rd midpoint stop</label>
+              <div id="gradMidWrap" class="hidden flex items-center gap-2">
+                <input id="gradColorMid" type="color" value="#0284c7" class="w-7 h-7 rounded border border-ui p-0.5 bg-white" />
+                <input id="gradColorMidHex" type="text" value="#0284c7" class="ui-input font-mono-tech uppercase text-[11px] w-28" />
+                <span class="text-[10px] text-muted">50% stop</span>
+              </div>
+            </div>
+
+            <label class="inline-flex items-center gap-2 text-xs cursor-pointer"><input id="customEyeColors" type="checkbox" class="accent-blue-700" /> Custom Finder Eye Colors</label>
+            <div id="eyeColorsPanel" class="hidden grid grid-cols-2 gap-2 p-2.5 rounded-lg surface-well border border-ui">
+              <div class="flex items-center gap-1.5"><input id="eyeOuterColor" type="color" value="#0f172a" class="w-7 h-7 rounded border border-ui p-0.5 bg-white" /><input id="eyeOuterHex" type="text" value="#0f172a" class="ui-input font-mono-tech uppercase text-[11px]" /></div>
+              <div class="flex items-center gap-1.5"><input id="eyeInnerColor" type="color" value="#1d4ed8" class="w-7 h-7 rounded border border-ui p-0.5 bg-white" /><input id="eyeInnerHex" type="text" value="#1d4ed8" class="ui-input font-mono-tech uppercase text-[11px]" /></div>
+            </div>
+          </div>
+
+          <hr class="border-ui" />
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold">Background</label>
+              <label class="inline-flex items-center gap-1.5 text-[11px] cursor-pointer"><input id="bgTransparent" type="checkbox" class="accent-blue-700" /> Transparent</label>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="bgColorPicker" type="color" value="#ffffff" class="w-9 h-8 rounded border border-ui p-0.5 bg-white" />
+              <input id="bgColorHex" type="text" value="#ffffff" class="ui-input font-mono-tech uppercase w-24" />
+              <button type="button" data-bgswatch="#ffffff" class="bg-swatch w-5 h-5 rounded-full border border-slate-300" style="background:#ffffff"></button>
+              <button type="button" data-bgswatch="#f8fafc" class="bg-swatch w-5 h-5 rounded-full border border-slate-300" style="background:#f8fafc"></button>
+              <button type="button" data-bgswatch="#fefce8" class="bg-swatch w-5 h-5 rounded-full border border-slate-300" style="background:#fefce8"></button>
+              <button type="button" data-bgswatch="#0b1220" class="bg-swatch w-5 h-5 rounded-full border border-slate-400" style="background:#0b1220" title="Dark Mode Inverted"></button>
+            </div>
+            <div id="bgDropZone" class="border border-dashed border-ui rounded-lg p-2.5 surface-well flex flex-wrap items-center justify-between gap-2">
+              <input id="bgImageInput" type="file" accept="image/*" class="text-[11px] file:mr-2 file:py-1 file:px-2 file:rounded file:border file:border-slate-300 file:text-[11px] file:font-medium file:bg-white" />
+              <button id="btnClearBgImage" type="button" class="hidden text-[11px] text-red-600 font-semibold">Clear</button>
+            </div>
+            <div id="bgImageOpacityWrap" class="hidden">
+              <label class="flex justify-between text-[11px] mb-1"><span>Background Image Opacity</span><span id="bgImageOpacityVal" class="font-mono-tech">25%</span></label>
+              <input id="bgImageOpacity" type="range" min="5" max="100" value="25" class="w-full" />
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 3. LOGO & FRAME ===== -->
+        <section id="pane-brand" class="pane-panel hidden p-4 sm:p-5 space-y-5">
+          <div>
+            <h2 class="text-sm font-bold tracking-tight">3. Logo &amp; Frame</h2>
+            <p class="text-[11px] text-muted">Add a center mark (extracts brand colors) and wrap in a call-to-action frame.</p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold">Center Logo / Mark</label>
+              <span class="text-[11px] text-muted">Cutout: <strong id="brandCutoutReadout" class="font-mono-tech font-semibold text-emerald-600">0.0% / 15% ECC</strong></span>
+            </div>
+
+            <div class="inline-flex w-full rounded-lg surface-well border border-ui p-0.5 text-[11px]">
+              <button type="button" data-ovmode="none" class="ov-mode-btn flex-1 py-1.5 rounded-md font-medium">None</button>
+              <button type="button" data-ovmode="image" class="ov-mode-btn flex-1 py-1.5 rounded-md font-medium">Logo</button>
+              <button type="button" data-ovmode="icon" class="ov-mode-btn flex-1 py-1.5 rounded-md font-medium">Icon</button>
+              <button type="button" data-ovmode="text" class="ov-mode-btn flex-1 py-1.5 rounded-md font-medium">Badge</button>
+            </div>
+
+            <div id="autoEccNotice" class="hidden text-[11px] p-2 rounded-lg border border-blue-500/30 bg-blue-500/10">
+              Error correction auto-locked to <strong>H (30%)</strong> for logo cutout safety.
+            </div>
+
+            <div id="overlayImagePanel" class="hidden space-y-2.5 p-3 rounded-lg surface-well border border-ui">
+              <div id="logoDropZone" class="border border-dashed border-ui rounded-lg p-3 surface-panel flex items-center gap-2.5">
+                <img id="logoThumb" class="hidden w-10 h-10 object-contain rounded border border-ui bg-white p-0.5" alt="Logo preview" />
+                <input id="logoImageInput" type="file" accept="image/*" class="text-[11px] min-w-0 flex-1 file:mr-2 file:py-1 file:px-2 file:rounded file:border file:border-slate-300 file:text-[11px] file:bg-white" />
+                <button id="btnClearLogo" type="button" class="hidden text-[11px] text-red-600 font-semibold">Clear</button>
+              </div>
+              <div id="extractedPaletteBox" class="hidden space-y-1.5 pt-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-semibold">Extracted Brand Palette</span>
+                  <button id="btnApplyExtracted" type="button" class="font-semibold text-blue-600 hover:underline">Apply to QR</button>
+                </div>
+                <div id="extractedSwatches" class="flex items-center gap-1.5"></div>
+              </div>
+            </div>
+
+            <div id="overlayIconPanel" class="hidden space-y-2.5 p-3 rounded-lg surface-well border border-ui">
+              <div id="vectorIconGrid" class="grid grid-cols-6 gap-1.5"></div>
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <label class="flex items-center gap-2 text-[11px]"><input id="iconColor" type="color" value="#ffffff" class="w-7 h-7 rounded border border-ui p-0.5 bg-white" />Icon</label>
+                <label class="flex items-center gap-2 text-[11px]"><input id="iconBgColor" type="color" value="#0b1220" class="w-7 h-7 rounded border border-ui p-0.5 bg-white" />Fill</label>
+              </div>
+            </div>
+
+            <div id="overlayTextPanel" class="hidden space-y-2.5 p-3 rounded-lg surface-well border border-ui">
+              <input id="badgeText" type="text" value="QR" class="ui-input" placeholder="e.g. ACME or SCAN" />
+              <div class="grid grid-cols-2 gap-2.5">
+                <label class="flex items-center gap-2 text-[11px]"><input id="badgeTextColor" type="color" value="#ffffff" class="w-7 h-7 rounded border border-ui p-0.5 bg-white" />Text</label>
+                <label class="flex items-center gap-2 text-[11px]"><input id="badgeBgColor" type="color" value="#0b1220" class="w-7 h-7 rounded border border-ui p-0.5 bg-white" />Fill</label>
+              </div>
+              <div>
+                <label class="flex justify-between text-[11px] mb-1"><span>Font Scale</span><span id="badgeFontSizeVal" class="font-mono-tech">50%</span></label>
+                <input id="badgeFontSize" type="range" min="20" max="80" value="50" class="w-full" />
+              </div>
+            </div>
+
+            <div id="overlaySharedControls" class="hidden space-y-2.5">
+              <div class="grid grid-cols-3 gap-2.5">
+                <div><label class="text-[10px] text-muted">Cutout</label><select id="logoShape" class="ui-select mt-0.5"><option value="rounded">Rounded</option><option value="square">Square</option><option value="circle">Circle</option></select></div>
+                <div><label class="flex justify-between text-[10px] text-muted"><span>Size</span><span id="logoSizeVal" class="font-mono-tech">22%</span></label><input id="logoSize" type="range" min="10" max="32" value="22" class="w-full mt-2" /></div>
+                <div><label class="flex justify-between text-[10px] text-muted"><span>Margin</span><span id="logoPaddingVal" class="font-mono-tech">12px</span></label><input id="logoPadding" type="range" min="0" max="32" value="12" class="w-full mt-2" /></div>
+              </div>
+              <div class="flex items-center gap-4">
+                <label class="inline-flex items-center gap-2 text-xs cursor-pointer"><input id="logoBackingPlate" type="checkbox" class="accent-blue-700" /> Backing Plate</label>
+                <div id="backingColorWrap" class="hidden flex items-center gap-1.5"><input id="logoBackingColor" type="color" value="#ffffff" class="w-6 h-6 rounded border border-ui p-0.5 bg-white" /><span class="text-[11px] text-muted">Color</span></div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="border-ui" />
+
+          <div class="space-y-3">
+            <label class="block text-xs font-semibold">Commercial Frame &amp; CTA (10)</label>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-val="none" class="opt-card frame-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-4 h-4 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="5" width="14" height="14" stroke-dasharray="2 2"/></svg>None</button>
+              <button type="button" data-val="border" class="opt-card frame-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16"/></svg>Border</button>
+              <button type="button" data-val="card" class="opt-card frame-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="3"/></svg>Card</button>
+              <button type="button" data-val="banner" class="opt-card frame-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 16h16v2.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5z" fill="currentColor"/></svg>Banner</button>
+              <button type="button" data-val="bars" class="opt-card frame-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 3h16v4H4zM4 17h16v4H4z" fill="currentColor"/></svg>Bars</button>
+              <button type="button" data-val="brackets" class="opt-card frame-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4"/></svg>Scan</button>
+              <button type="button" data-val="pill" class="opt-card frame-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="3"/><rect x="7" y="15.5" width="10" height="3.5" rx="1.75" fill="currentColor" stroke="none"/></svg>Pill</button>
+              <button type="button" data-val="asset" class="opt-card frame-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 7h16M4 17h16"/></svg>Asset</button>
+              <button type="button" data-val="bubble" class="opt-card frame-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="14" rx="2.5"/><path d="M7 3h10v3l-5 2-5-2z" fill="currentColor" stroke="none"/></svg>Bubble</button>
+              <button type="button" data-val="badge" class="opt-card frame-btn p-1.5 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="16" rx="2.5"/><path d="M8 19l4 3 4-3" fill="currentColor"/></svg>Tag</button>
+            </div>
+
+            <div id="frameOptionsWrap" class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-[11px] font-medium">Frame Color</label>
+                  <div class="flex items-center gap-1.5 mt-0.5"><input id="frameColor" type="color" value="#0b1220" class="w-8 h-8 rounded border border-ui p-0.5 bg-white" /><input id="frameColorHex" type="text" value="#0b1220" class="ui-input font-mono-tech uppercase" /></div>
+                </div>
+                <div>
+                  <label class="flex justify-between text-[11px] font-medium"><span>Stroke</span><span id="frameWidthVal" class="font-mono-tech">12px</span></label>
+                  <input id="frameWidth" type="range" min="2" max="36" value="12" class="w-full mt-3" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div><label class="text-[11px] font-medium">Top Label</label><input id="frameTopText" type="text" class="ui-input mt-0.5" placeholder="OFFICIAL" /></div>
+                <div><label class="text-[11px] font-medium">Bottom CTA</label><input id="frameBottomText" type="text" value="SCAN ME" class="ui-input mt-0.5" placeholder="SCAN ME" /></div>
+              </div>
+              <div class="flex flex-wrap gap-1">
+                <button type="button" data-cta="SCAN ME" class="cta-chip opt-card text-[10px] px-2 py-0.5 rounded">SCAN ME</button>
+                <button type="button" data-cta="JOIN WI-FI" class="cta-chip opt-card text-[10px] px-2 py-0.5 rounded">JOIN WI-FI</button>
+                <button type="button" data-cta="VIEW MENU" class="cta-chip opt-card text-[10px] px-2 py-0.5 rounded">VIEW MENU</button>
+                <button type="button" data-cta="VERIFY ITEM" class="cta-chip opt-card text-[10px] px-2 py-0.5 rounded">VERIFY ITEM</button>
+                <button type="button" data-cta="PAY NOW" class="cta-chip opt-card text-[10px] px-2 py-0.5 rounded">PAY NOW</button>
+              </div>
+              <div class="grid grid-cols-3 gap-2 items-end">
+                <div><label class="text-[10px] text-muted">Font</label><select id="frameFont" class="ui-select mt-0.5"><option value="Inter, sans-serif">Sans</option><option value="Georgia, serif">Serif</option><option value="'JetBrains Mono', monospace">Mono</option></select></div>
+                <div><label class="flex justify-between text-[10px] text-muted"><span>Size</span><span id="frameFontSizeVal" class="font-mono-tech">42</span></label><input id="frameFontSize" type="range" min="20" max="72" value="42" class="w-full mt-2" /></div>
+                <div class="flex items-center gap-2"><input id="frameTextColor" type="color" value="#ffffff" class="w-7 h-7 rounded border border-ui p-0.5 bg-white" /><label class="text-[11px] flex items-center gap-1"><input id="frameBold" type="checkbox" checked class="accent-blue-700" />Bold</label></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 4. VERIFY & PRINT SIZING ===== -->
+        <section id="pane-verify" class="pane-panel hidden p-4 sm:p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold tracking-tight">4. Verify &amp; Print Sizing</h2>
+              <p class="text-[11px] text-muted">Tune ECC, quiet zone, and print size while testing live optical resilience.</p>
+            </div>
+            <span id="labScorePill" class="font-mono-tech text-xs font-bold px-2.5 py-1 rounded bg-emerald-600 text-white shrink-0">6/6 PASS</span>
+          </div>
+
+          <!-- QR Engineering Controls (moved here so users test & fix in one place!) -->
+          <div class="p-3 rounded-lg surface-well border border-ui space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold">Error Correction &amp; Margin</span>
+              <label class="inline-flex items-center gap-1.5 text-[11px] cursor-pointer">
+                <input id="policyGuardrail" type="checkbox" class="accent-blue-700" />
+                <span>Lock Print Policy</span>
+              </label>
+            </div>
+            <div id="policyActiveBadge" class="hidden text-[10px] px-2 py-1 rounded bg-blue-600/10 text-blue-700 border border-blue-500/30">
+              Policy active: ECC enforced &ge; Q and Quiet Zone &ge; 4 modules.
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-ec="L" class="opt-card ec-btn py-1.5 rounded-lg text-center"><div class="text-xs font-bold">L</div><div class="text-[9.5px] font-mono-tech opacity-75">7%</div></button>
+              <button type="button" data-ec="M" class="opt-card ec-btn py-1.5 rounded-lg text-center"><div class="text-xs font-bold">M</div><div class="text-[9.5px] font-mono-tech opacity-75">15%</div></button>
+              <button type="button" data-ec="Q" class="opt-card ec-btn py-1.5 rounded-lg text-center"><div class="text-xs font-bold">Q</div><div class="text-[9.5px] font-mono-tech opacity-75">25%</div></button>
+              <button type="button" data-ec="H" class="opt-card ec-btn py-1.5 rounded-lg text-center"><div class="text-xs font-bold">H</div><div class="text-[9.5px] font-mono-tech opacity-75">30%</div></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="flex justify-between text-[11px] font-medium mb-1"><span>Quiet Zone</span><span id="quietZoneVal" class="font-mono-tech">4 mod</span></label>
+                <input id="quietZone" type="range" min="0" max="10" value="4" class="w-full" />
+              </div>
+              <div>
+                <label class="text-[11px] font-medium block mb-1">Min Version</label>
+                <select id="minVersion" class="ui-select py-1"><option value="0">Auto</option></select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Physical Print Size Calculator -->
+          <div class="p-3 rounded-lg surface-well border border-ui space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold">Physical Print Size</span>
+              <span id="printSizeReadout" class="font-mono-tech text-[11px] font-semibold text-blue-600">40 mm (1.57 in)</span>
+            </div>
+            <input id="printSizeMm" type="range" min="15" max="250" value="40" class="w-full" />
+            <div class="flex flex-wrap gap-1">
+              <button type="button" data-mm="18" class="mm-chip opt-card text-[10px] px-2 py-0.5 rounded">18mm</button>
+              <button type="button" data-mm="25" class="mm-chip opt-card text-[10px] px-2 py-0.5 rounded">25mm Card</button>
+              <button type="button" data-mm="40" class="mm-chip opt-card text-[10px] px-2 py-0.5 rounded">40mm Box</button>
+              <button type="button" data-mm="80" class="mm-chip opt-card text-[10px] px-2 py-0.5 rounded">80mm Tent</button>
+              <button type="button" data-mm="160" class="mm-chip opt-card text-[10px] px-2 py-0.5 rounded">160mm Poster</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px] font-mono-tech">
+              <div class="p-1.5 rounded surface-panel border border-ui">Pitch: <strong id="calcPitch">1.21 mm</strong></div>
+              <div class="p-1.5 rounded surface-panel border border-ui">Range: <strong id="calcRange">&le; 40 cm</strong></div>
+            </div>
+          </div>
+
+          <!-- 6-Point Optical Stress Lab -->
+          <div class="space-y-2.5">
+            <div class="flex gap-2">
+              <button id="btnRunStressLab" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-blue-700 hover:bg-blue-800 text-white shadow-sm">
+                Re-Run 6-Point Lab
+              </button>
+              <button id="btnAutoOptimize" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold opt-card hover:border-blue-600">
+                Auto-Optimize
+              </button>
+            </div>
+            <div id="stressLabGrid" class="grid grid-cols-2 gap-2"></div>
+            <div id="complianceChecklist" class="space-y-1.5 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- ===== 5. EXPORT & PRE-PRESS ===== -->
+        <section id="pane-export" class="pane-panel hidden p-4 sm:p-5 space-y-4">
+          <div>
+            <h2 class="text-sm font-bold tracking-tight">5. Export &amp; Pre-Press</h2>
+            <p class="text-[11px] text-muted">Configure press output settings and download vector, PDF, EPS, or raster assets.</p>
+          </div>
+
+          <!-- Output Settings (grouped directly with exports!) -->
+          <div class="p-3 rounded-lg surface-well border border-ui space-y-2.5">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="text-[11px] font-medium">Filename Prefix</label><input id="exportFilename" type="text" value="qrcode" class="ui-input font-mono-tech mt-0.5" /></div>
+              <div>
+                <label class="text-[11px] font-medium">Raster Size</label>
+                <select id="exportRes" class="ui-select font-mono-tech mt-0.5">
+                  <option value="512">512 px</option>
+                  <option value="1024" selected>1024 px (HD)</option>
+                  <option value="2048">2048 px (2K)</option>
+                  <option value="4096">4096 px (4K)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-medium">PDF / EPS Color Space</label>
+                <select id="pressColorSpace" class="ui-select mt-0.5">
+                  <option value="cmyk">DeviceCMYK (Press)</option>
+                  <option value="rgb">DeviceRGB (Screen)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-medium">PNG DPI Metadata</label>
+                <select id="pngDpi" class="ui-select mt-0.5">
+                  <option value="300" selected>300 DPI (Print)</option>
+                  <option value="600">600 DPI (Press)</option>
+                  <option value="150">150 DPI (Poster)</option>
+                  <option value="72">72 DPI (Screen)</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-0.5">
+              <label class="inline-flex items-center gap-2 text-xs cursor-pointer"><input id="pdfBleedMarks" type="checkbox" checked class="accent-blue-700" /> Include Bleed &amp; Crop Marks (PDF)</label>
+            </div>
+            <p class="text-[10px] text-muted">Near-black inks export as pure K-only (<span class="font-mono-tech">0/0/0/100</span>) in CMYK mode.</p>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">Print &amp; Vector Masters</div>
+            <button id="btnDlSvg" type="button" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-blue-700 hover:bg-blue-800 text-white flex items-center justify-between shadow-sm">
+              <span>Download Vector SVG</span><span class="font-mono-tech text-[10px] opacity-80">INFINITE DPI</span>
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnDlPdf" type="button" class="px-3 py-2.5 rounded-lg text-xs font-semibold bg-[#0b1220] hover:bg-slate-800 text-white flex flex-col items-start">
+                <span>Print PDF</span><span id="pdfMetaSub" class="font-mono-tech text-[10px] opacity-75">40mm &middot; CMYK</span>
+              </button>
+              <button id="btnDlEps" type="button" class="px-3 py-2.5 rounded-lg text-xs font-semibold bg-[#0b1220] hover:bg-slate-800 text-white flex flex-col items-start">
+                <span>Vector EPS</span><span id="epsMetaSub" class="font-mono-tech text-[10px] opacity-75">CMYK Vector</span>
+              </button>
+            </div>
+            <button id="btnDlProofPdf" type="button" class="w-full px-3 py-2 rounded-lg text-xs font-semibold opt-card flex items-center justify-between">
+              <span>Client Approval Proof Sheet PDF</span><span class="font-mono-tech text-[10px] text-blue-600">US LETTER</span>
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">Raster &amp; Clipboard</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button id="btnDlPng" type="button" class="opt-card py-2 rounded-lg text-xs font-semibold">PNG</button>
+              <button id="btnDlJpeg" type="button" class="opt-card py-2 rounded-lg text-xs font-semibold">JPEG</button>
+              <button id="btnDlWebp" type="button" class="opt-card py-2 rounded-lg text-xs font-semibold">WebP</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnCopyImg" type="button" class="opt-card py-2 rounded-lg text-xs font-medium">Copy PNG Image</button>
+              <button id="btnCopySvg" type="button" class="opt-card py-2 rounded-lg text-xs font-medium">Copy SVG Code</button>
+            </div>
+          </div>
+
+          <details class="surface-well border border-ui rounded-lg p-3">
+            <summary class="text-xs font-semibold cursor-pointer select-none">Developer Embed Snippets</summary>
+            <div class="mt-2.5 grid grid-cols-3 gap-1.5">
+              <button id="btnCopyReact" type="button" class="opt-card py-1.5 rounded text-[11px] font-medium">React TSX</button>
+              <button id="btnCopyHtmlImg" type="button" class="opt-card py-1.5 rounded text-[11px] font-medium">HTML Base64</button>
+              <button id="btnCopyCssBg" type="button" class="opt-card py-1.5 rounded text-[11px] font-medium">CSS URL</button>
+            </div>
+          </details>
+
+          <div class="p-3 rounded-lg surface-well border border-ui space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold">Label Sheet Print</span>
+              <select id="printLayout" class="ui-select w-36 text-[11px]">
+                <option value="1x1">1&times;1 Poster</option>
+                <option value="2x2">2&times;2 (4 Cards)</option>
+                <option value="3x4">3&times;4 (12 Labels)</option>
+                <option value="4x6">4&times;6 (24 Tags)</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between">
+              <div class="flex gap-3 text-[11px]">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="printShowCaption" type="checkbox" class="accent-blue-700" />Captions</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="printShowCrop" type="checkbox" checked class="accent-blue-700" />Cut Guides</label>
+              </div>
+              <button id="btnPrint" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold opt-card">Print</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 6. LIBRARY & BRAND KITS ===== -->
+        <section id="pane-library" class="pane-panel hidden p-4 sm:p-5 space-y-5">
+          <div>
+            <h2 class="text-sm font-bold tracking-tight">Library &amp; Brand Kits</h2>
+            <p class="text-[11px] text-muted">Start from an enterprise kit, manage saved templates, or restore recent exports.</p>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold">Starter Brand Kits</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-kit="corporate" class="kit-btn opt-card p-2.5 rounded-lg text-left"><div class="text-xs font-semibold">Corporate Card</div><div class="text-[10px] text-muted">Cobalt + Pill CTA</div></button>
+              <button type="button" data-kit="packaging" class="kit-btn opt-card p-2.5 rounded-lg text-left"><div class="text-xs font-semibold">Retail Packaging</div><div class="text-[10px] text-muted">K100 + Brackets</div></button>
+              <button type="button" data-kit="wifi_tent" class="kit-btn opt-card p-2.5 rounded-lg text-left"><div class="text-xs font-semibold">Guest Wi-Fi</div><div class="text-[10px] text-muted">Icon + Banner</div></button>
+              <button type="button" data-kit="asset_tag" class="kit-btn opt-card p-2.5 rounded-lg text-left"><div class="text-xs font-semibold">Asset Tag</div><div class="text-[10px] text-muted">Mono + Industrial</div></button>
+              <button type="button" data-kit="restaurant" class="kit-btn opt-card p-2.5 rounded-lg text-left"><div class="text-xs font-semibold">Table Menu</div><div class="text-[10px] text-muted">Warm + Bubble CTA</div></button>
+              <button type="button" data-kit="event_pass" class="kit-btn opt-card p-2.5 rounded-lg text-left"><div class="text-xs font-semibold">Event Badge</div><div class="text-[10px] text-muted">Fluid + Tag</div></button>
+            </div>
+          </div>
+
+          <hr class="border-ui" />
+
+          <div class="space-y-2.5">
+            <div class="text-xs font-semibold">Saved Templates</div>
+            <div class="flex gap-2">
+              <input id="presetNameInput" type="text" class="ui-input flex-1" placeholder="e.g. Acme Label v2" />
+              <button id="btnSaveLocal" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0b1220] text-white shrink-0">Save</button>
+            </div>
+            <div id="savedTemplatesList" class="space-y-1.5"></div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button id="btnExportJson" type="button" class="opt-card py-2 rounded-lg text-xs font-medium">Export JSON</button>
+              <label class="opt-card py-2 rounded-lg text-xs font-medium text-center cursor-pointer">Import JSON<input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" /></label>
+            </div>
+          </div>
+
+          <hr class="border-ui" />
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold">Recent Exports &amp; Snapshots</span>
+              <button id="btnClearHistory" type="button" class="text-[11px] text-muted hover:text-red-600">Clear</button>
+            </div>
+            <div id="recentHistoryGrid" class="grid grid-cols-3 gap-2"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Sticky Guided Flow Footer -->
+      <div id="inspectorFlowFooter" class="surface-panel border-t px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
+        <button id="btnFlowPrev" type="button" class="opt-card px-3 py-1.5 rounded-md text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed">Start</button>
+        <span id="flowStepIndicator" class="font-mono-tech text-[11px] text-muted">1 / 5</span>
+        <button id="btnFlowNext" type="button" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-[#0b1220] hover:bg-slate-800 text-white disabled:opacity-40 disabled:cursor-not-allowed">Design &rarr;</button>
+      </div>
+    </aside>
+
+    <!-- 3. HERO INTERACTIVE STAGE + TELEMETRY DOCK -->
+    <main class="flex-1 flex flex-col min-w-0 min-h-[500px]">
+      <div class="surface-panel border-b px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex flex-wrap rounded-lg surface-well border border-ui p-0.5 text-[11px]">
+          <button type="button" data-mockup="studio" class="mockup-btn px-2 py-1 rounded font-semibold">Studio</button>
+          <button type="button" data-mockup="card" class="mockup-btn px-2 py-1 rounded font-medium">Card</button>
+          <button type="button" data-mockup="box" class="mockup-btn px-2 py-1 rounded font-medium">Box</button>
+          <button type="button" data-mockup="tent" class="mockup-btn px-2 py-1 rounded font-medium">Tent</button>
+          <button type="button" data-mockup="badge" class="mockup-btn px-2 py-1 rounded font-medium">Badge</button>
+          <button type="button" data-mockup="thermal" class="mockup-btn px-2 py-1 rounded font-medium">Thermal</button>
+          <button type="button" data-mockup="screen" class="mockup-btn px-2 py-1 rounded font-medium">Phone</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnToggleGuides" type="button" class="opt-card px-2 py-1 rounded text-[11px] font-medium" title="Toggle Quiet Zone, Matrix &amp; Cutout Guides">Guides</button>
+          <button id="btnToggleCompare" type="button" class="opt-card px-2 py-1 rounded text-[11px] font-medium" title="Split compare against plain ISO baseline">Compare</button>
+          <div class="hidden sm:flex items-center gap-1 border border-ui rounded-md px-1 py-0.5 surface-well">
+            <button id="btnZoomOut" type="button" class="text-xs px-1.5 hover:text-blue-600">&minus;</button>
+            <span id="zoomLabel" class="font-mono-tech text-[10px] w-9 text-center">100%</span>
+            <button id="btnZoomIn" type="button" class="text-xs px-1.5 hover:text-blue-600">+</button>
+          </div>
+          <div class="flex items-center gap-1" title="Stage backdrop">
+            <button type="button" data-backdrop="backdrop-checker" class="backdrop-btn w-4 h-4 rounded border border-slate-400 backdrop-checker"></button>
+            <button type="button" data-backdrop="backdrop-white" class="backdrop-btn w-4 h-4 rounded border border-slate-400 bg-white"></button>
+            <button type="button" data-backdrop="backdrop-dark" class="backdrop-btn w-4 h-4 rounded border border-slate-500 bg-slate-900"></button>
+            <button type="button" data-backdrop="backdrop-kraft" class="backdrop-btn w-4 h-4 rounded border border-slate-400" style="background:#e9dcc7"></button>
+            <button type="button" data-backdrop="backdrop-metal" class="backdrop-btn w-4 h-4 rounded border border-slate-400 backdrop-metal"></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="stageViewport" class="flex-1 stage-grid relative flex items-center justify-center p-6 overflow-auto">
+        <div id="studioStageCard" class="rounded-2xl p-6 sm:p-8 shadow-xl border border-slate-300/60 backdrop-checker transition-all relative flex items-center justify-center">
+          <div id="zoomWrap" class="relative transition-transform duration-150 origin-center inline-flex items-center justify-center">
+            <canvas id="qrCanvas" class="w-[290px] sm:w-[320px] xl:w-[350px] h-auto rounded shadow-sm block"></canvas>
+            <div id="compareOverlay" class="hidden absolute inset-0 overflow-hidden pointer-events-none" style="clip-path: inset(0 50% 0 0);">
+              <canvas id="baselineCanvas" class="w-full h-full block"></canvas>
+            </div>
+            <div id="compareDivider" class="hidden absolute top-0 bottom-0 w-0.5 bg-blue-600 pointer-events-none" style="left:50%;">
+              <span class="absolute top-2 -left-12 text-[9px] font-mono-tech font-bold px-1.5 py-0.5 rounded bg-slate-900 text-white">PLAIN</span>
+              <span class="absolute top-2 left-2 text-[9px] font-mono-tech font-bold px-1.5 py-0.5 rounded bg-blue-700 text-white">DESIGN</span>
+            </div>
+            <canvas id="guideCanvas" class="hidden absolute inset-0 w-full h-full pointer-events-none rounded"></canvas>
+          </div>
+          <div id="rulerBadge" class="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono-tech text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#0b1220] text-white shadow border border-slate-700">
+            40 mm &times; 40 mm &middot; 1.21 mm/mod
+          </div>
+        </div>
+
+        <div id="compareSliderBar" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 bg-[#0b1220]/90 text-white px-4 py-2 rounded-full flex items-center gap-3 shadow-lg border border-slate-700">
+          <span class="text-[10px] font-mono-tech">SPLIT</span>
+          <input id="compareRange" type="range" min="0" max="100" value="50" class="w-36" />
+        </div>
+
+        <div id="mockupViewWrap" class="hidden w-full flex items-center justify-center"></div>
+      </div>
+
+      <footer class="surface-panel border-t px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]">
+          <button id="dockVerifyBtn" type="button" class="inline-flex items-center gap-1.5 font-semibold hover:underline">
+            <span id="dockVerifyDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="dockVerifyText">Verified Scannable</span>
+          </button>
+          <span class="font-mono-tech text-muted">V<strong id="metaVersion" class="text-[color:var(--ink)]">2</strong> &middot; <strong id="metaMatrix" class="text-[color:var(--ink)]">25x25</strong> &middot; ECC <strong id="metaEC" class="text-[color:var(--ink)]">M</strong></span>
+          <span class="font-mono-tech text-muted hidden sm:inline">Contrast <strong id="metaContrast" class="text-[color:var(--ink)]">21.0:1</strong></span>
+          <span class="font-mono-tech text-muted hidden xl:inline">Cutout <strong id="metaExcavation" class="text-[color:var(--ink)]">0%</strong></span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="btnQuickCopy" type="button" class="opt-card px-2.5 py-1 rounded-md text-[11px] font-medium">Copy</button>
+          <button id="btnQuickEps" type="button" class="opt-card px-2.5 py-1 rounded-md text-[11px] font-semibold">EPS</button>
+          <button id="btnQuickPdf" type="button" class="opt-card px-2.5 py-1 rounded-md text-[11px] font-semibold">PDF</button>
+          <button id="btnQuickSvg" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-blue-700 text-white hover:bg-blue-800">SVG</button>
+          <button id="btnQuickPng" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#0b1220] text-white hover:bg-slate-800">PNG</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Command Palette (Ctrl+K) -->
+  <div id="cmdModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-start justify-center pt-[12vh] p-4">
+    <div class="surface-panel border rounded-xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="p-3 border-b border-ui flex items-center gap-2">
+        <svg class="w-4 h-4 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="cmdInput" type="text" placeholder="Type a command, step, kit, or export..." class="flex-1 bg-transparent text-sm focus:outline-none" />
+        <kbd class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded surface-well border border-ui text-muted">ESC</kbd>
+      </div>
+      <div id="cmdList" class="max-h-72 overflow-y-auto p-1.5 space-y-0.5"></div>
+    </div>
+  </div>
+
+  <!-- Decode / Live Camera Scanner Modal -->
+  <div id="decodeModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-panel border rounded-xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-ui surface-well flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold">Scan Camera or Decode QR Image</h3>
+          <p class="text-[11px] text-muted">Extract any existing QR payload to inspect or re-brand.</p>
+        </div>
+        <button id="btnCloseDecode" type="button" class="text-muted hover:text-red-500 p-1"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex gap-2">
+          <button id="btnStartCamera" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-blue-700 hover:bg-blue-800 text-white">Start Live Camera</button>
+          <button id="btnStopCamera" type="button" class="hidden flex-1 py-2 rounded-lg text-xs font-semibold bg-red-600 text-white">Stop Camera</button>
+        </div>
+        <video id="cameraVideo" class="hidden w-full rounded-lg bg-black max-h-56 object-cover" autoplay playsinline muted></video>
+        <div id="decodeDropZone" class="border-2 border-dashed border-ui rounded-xl p-5 text-center surface-well space-y-2">
+          <p class="text-xs font-medium">Or drop / choose a QR image file</p>
+          <input id="decodeFileInput" type="file" accept="image/*" class="text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded file:border file:border-slate-300 file:text-xs file:bg-white" />
+        </div>
+        <div id="decodeResultBox" class="hidden space-y-2 p-3 rounded-lg surface-well border border-ui">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold">Decoded Result</span>
+            <span id="decodeDetectedType" class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-blue-600 text-white">URL</span>
+          </div>
+          <pre id="decodePayloadText" class="text-[11px] font-mono-tech whitespace-pre-wrap break-all max-h-28 overflow-y-auto p-2 rounded surface-panel border border-ui"></pre>
+          <button id="btnApplyDecoded" type="button" class="w-full py-2 rounded-lg text-xs font-semibold bg-[#0b1220] text-white">Load into Studio Editor</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch, Serial & Mail-Merge Studio Modal -->
+  <div id="batchModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-panel border rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-3.5 border-b border-ui surface-well flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold">Batch, Serial &amp; Mail-Merge Studio</h3>
+          <p class="text-[11px] text-muted">Generate up to 500 branded QR codes as PNG/SVG ZIP, multi-page PDF booklet, or print grid.</p>
+        </div>
+        <button id="btnCloseBatch" type="button" class="text-muted hover:text-red-500 p-1"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+
+      <div class="px-5 pt-2.5 border-b border-ui flex gap-3 text-xs">
+        <button type="button" data-btab="list" class="batch-tab-btn pb-2 font-semibold border-b-2 border-blue-600 text-blue-600">CSV / Paste List</button>
+        <button type="button" data-btab="serial" class="batch-tab-btn pb-2 font-medium border-b-2 border-transparent text-muted">Serial Sequence</button>
+        <button type="button" data-btab="merge" class="batch-tab-btn pb-2 font-medium border-b-2 border-transparent text-muted">URL Mail-Merge</button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <div id="batchTabList" class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs">Format: <code class="font-mono-tech surface-well px-1 rounded">filename,payload,bottom_label</code></span>
+            <div class="flex items-center gap-2">
+              <label class="opt-card px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer">Import CSV<input id="batchCsvInput" type="file" accept=".csv,.tsv,.txt" class="hidden" /></label>
+              <span id="batchCountBadge" class="font-mono-tech text-xs font-bold text-blue-600">0 items</span>
+            </div>
+          </div>
+          <textarea id="batchInput" rows="6" class="ui-textarea font-mono-tech" placeholder="badge-01,https://example.com/u/1,STAFF 01&#10;badge-02,https://example.com/u/2,STAFF 02&#10;badge-03,https://example.com/u/3,STAFF 03"></textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] font-medium block mb-1">Output Deliverable</label>
+              <select id="batchFormat" class="ui-select">
+                <option value="png">PNG ZIP (DPI-tagged) + manifest.csv</option>
+                <option value="svg">Vector SVG ZIP + manifest.csv</option>
+                <option value="pdf">Multi-Page Print PDF Booklet</option>
+              </select>
+            </div>
+            <div class="flex flex-col justify-end gap-1.5 text-xs">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input id="batchHasHeader" type="checkbox" class="accent-blue-700" /> First row is header</label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input id="batchVerifyEach" type="checkbox" checked class="accent-blue-700" /> Optical-verify each code in manifest</label>
+            </div>
+          </div>
+          <div id="batchPreviewStrip" class="hidden space-y-1.5 pt-1">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">Live Preview (First 4 Items)</div>
+            <div id="batchPreviewGrid" class="grid grid-cols-4 gap-2"></div>
+          </div>
+        </div>
+
+        <div id="batchTabSerial" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="col-span-2"><label class="text-[11px] font-medium">Payload Base URL / Prefix</label><input id="serialPrefix" type="text" value="https://example.com/asset/" class="ui-input font-mono-tech mt-0.5" /></div>
+            <div><label class="text-[11px] font-medium">Tag / Label Prefix</label><input id="serialLabelPrefix" type="text" value="ASSET-" class="ui-input font-mono-tech mt-0.5" /></div>
+            <div><label class="text-[11px] font-medium">Start Number</label><input id="serialStart" type="number" value="1001" class="ui-input font-mono-tech mt-0.5" /></div>
+            <div><label class="text-[11px] font-medium">Quantity (1&ndash;500)</label><input id="serialCount" type="number" min="1" max="500" value="16" class="ui-input font-mono-tech mt-0.5" /></div>
+            <div><label class="text-[11px] font-medium">Zero Pad Digits</label><input id="serialPad" type="number" min="1" max="8" value="4" class="ui-input font-mono-tech mt-0.5" /></div>
+          </div>
+          <button id="btnPopulateSerial" type="button" class="w-full py-2 rounded-lg text-xs font-semibold bg-[#0b1220] text-white">Populate Serial Sequence into List</button>
+        </div>
+
+        <div id="batchTabMerge" class="hidden space-y-3">
+          <p class="text-[11px] text-muted">Template columns using <code class="font-mono-tech">{{col1}}</code>, <code class="font-mono-tech">{{col2}}</code> (or header names like <code class="font-mono-tech">{{id}}</code>).</p>
+          <div><label class="text-[11px] font-medium">URL / Payload Template</label><input id="mergeTemplate" type="text" value="https://acme.co/check-in?id={{id}}&name={{name}}" class="ui-input font-mono-tech mt-0.5" /></div>
+          <div><label class="text-[11px] font-medium">Frame Label Template</label><input id="mergeLabelTemplate" type="text" value="{{name}}" class="ui-input font-mono-tech mt-0.5" /></div>
+          <div><label class="text-[11px] font-medium">Source CSV Rows (First row = headers)</label><textarea id="mergeCsvData" rows="4" class="ui-textarea font-mono-tech mt-0.5" placeholder="id,name&#10;101,Sarah Chen&#10;102,Marcus Cole&#10;103,Priya Patel"></textarea></div>
+          <button id="btnApplyMerge" type="button" class="w-full py-2 rounded-lg text-xs font-semibold bg-[#0b1220] text-white">Apply Mail-Merge to Batch List</button>
+        </div>
+
+        <div id="batchProgressWrap" class="hidden space-y-1">
+          <div class="flex justify-between text-[11px] font-mono-tech"><span id="batchProgressLabel">Working...</span><span id="batchProgressPct">0%</span></div>
+          <div class="w-full h-2 rounded-full surface-well overflow-hidden border border-ui"><div id="batchProgressBar" class="h-full bg-blue-600 transition-all duration-75" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-ui surface-well flex flex-wrap items-center justify-between gap-2">
+        <button id="btnBatchPrint" type="button" class="opt-card px-3.5 py-2 rounded-lg text-xs font-medium">Print Sheet</button>
+        <div class="flex items-center gap-2">
+          <button id="btnCancelBatch" type="button" class="px-3 py-2 text-xs text-muted">Cancel</button>
+          <button id="btnBatchExport" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-700 hover:bg-blue-800 text-white">Generate &amp; Download</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-16 right-4 z-50 hidden px-4 py-2.5 rounded-lg bg-[#0b1220] text-white text-xs font-semibold shadow-xl border border-slate-700 pointer-events-none"></div>
+
+  <!-- Modular Classic Scripts (works over both http:// and file://) -->
+  <script src="qr_studio/js/constants.js"></script>
+  <script src="qr_studio/js/utils.js"></script>
+  <script src="qr_studio/js/payloads.js"></script>
+  <script src="qr_studio/js/geometry.js"></script>
+  <script src="qr_studio/js/renderer.js"></script>
+  <script src="qr_studio/js/exporters.js"></script>
+  <script src="qr_studio/js/optical.js"></script>
+  <script src="qr_studio/js/app.js"></script>
+</body>
+</html>
